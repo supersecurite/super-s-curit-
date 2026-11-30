@@ -39,7 +39,7 @@ const images = {
         residence:
             '/images/super-securite/visuels-2026/residence-v2-detail.jpg',
         chantiers:
-            '/images/super-securite/visuels-2026/formation-incendie-original.jpeg',
+            '/images/super-securite/chantier-structure-beton-echafaudage-equipe.jpeg',
         'zones-minieres':
             '/images/super-securite/zone-miniere-chargeuse-camion-benne-terre-rouge.jpeg',
     },
