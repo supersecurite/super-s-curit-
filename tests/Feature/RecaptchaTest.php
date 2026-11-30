@@ -80,6 +80,20 @@ test('contact page shares recaptcha props when enabled', function () {
             ->where('recaptcha.language', 'fr'));
 });
 
+test('contact page hides recaptcha when disabled', function () {
+    config([
+        'recaptcha.enabled' => false,
+        'recaptcha.site_key' => 'site-key-for-test',
+        'recaptcha.language' => 'fr',
+    ]);
+
+    $this->get(route('contact'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('recaptcha.enabled', false)
+            ->where('recaptcha.siteKey', null));
+});
+
 test('contact form accepts valid recaptcha token when enabled', function () {
     Mail::fake();
 
