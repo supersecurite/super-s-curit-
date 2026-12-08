@@ -21,6 +21,7 @@ class EditorialMcpController extends Controller
             'tokens' => EditorialMcpToken::query()->with('user:id,name')->latest()->get()->map(fn (EditorialMcpToken $token) => [
                 'id' => $token->id,
                 'name' => $token->name,
+                'provider' => $token->provider,
                 'preview' => $token->token_preview,
                 'creator' => $token->user?->name,
                 'last_used_at' => $token->last_used_at?->toIso8601String(),
@@ -29,7 +30,7 @@ class EditorialMcpController extends Controller
             'newToken' => session('newEditorialMcpToken'),
             'proposals' => EditorialAiAction::query()->with('token:id,name')->latest()->paginate(20)->through(fn (EditorialAiAction $action) => [
                 'id' => $action->id,
-                'token_name' => $action->token?->name,
+                'token_name' => $action->token ? $action->token->provider.' · '.$action->token->name : null,
                 'tool_name' => $action->tool_name,
                 'action_type' => $action->action_type,
                 'entity_type' => $action->entity_type,
@@ -59,11 +60,15 @@ class EditorialMcpController extends Controller
     public function storeToken(Request $request): RedirectResponse
     {
         abort_unless($request->user()?->isAdmin(), 403);
-        $data = $request->validate(['name' => ['required', 'string', 'max:100']]);
-        $generated = EditorialMcpToken::generate($data['name'], $request->user());
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'provider' => ['required', 'string', 'max:80'],
+        ]);
+        $generated = EditorialMcpToken::generate($data['name'], $data['provider'], $request->user());
 
         return back()->with('newEditorialMcpToken', [
             'name' => $generated['model']->name,
+            'provider' => $generated['model']->provider,
             'token' => $generated['token'],
         ]);
     }

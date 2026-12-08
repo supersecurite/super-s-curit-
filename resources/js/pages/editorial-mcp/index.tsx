@@ -5,9 +5,9 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
-type Token = { id: number; name: string; preview: string; creator: string | null; last_used_at: string | null; revoked_at: string | null };
+type Token = { id: number; name: string; provider: string; preview: string; creator: string | null; last_used_at: string | null; revoked_at: string | null };
 type Proposal = { id: number; token_name: string | null; tool_name: string; action_type: string; entity_type: string; summary: string; reasoning: string; parameters: Record<string, unknown>; previous_state: Record<string, unknown> | null; result_payload: Record<string, unknown> | null; status: string; admin_notes: string | null; created_at: string | null };
-type PageProps = { tokens: Token[]; newToken: { name: string; token: string } | null; proposals: { data: Proposal[]; links: Array<{ url: string | null; label: string; active: boolean }> }; mcpServerUrl: string; tools: Array<{ name: string; access: 'read' | 'proposal' }>; errors?: Record<string, string> };
+type PageProps = { tokens: Token[]; newToken: { name: string; provider: string; token: string } | null; proposals: { data: Proposal[]; links: Array<{ url: string | null; label: string; active: boolean }> }; mcpServerUrl: string; tools: Array<{ name: string; access: 'read' | 'proposal' }>; errors?: Record<string, string> };
 
 const formatDate = (value: string | null) => value ? new Date(value).toLocaleString('fr-FR') : 'Jamais';
 const proposalStatus = (status: string) => ({
@@ -18,13 +18,14 @@ const proposalStatus = (status: string) => ({
 export default function EditorialMcpIndex() {
     const { tokens, newToken, proposals, mcpServerUrl, tools, errors = {} } = usePage<PageProps>().props;
     const [name, setName] = useState('');
+    const [provider, setProvider] = useState('ChatGPT');
     const [notes, setNotes] = useState<Record<number, string>>({});
     const [copied, setCopied] = useState(false);
     setLayoutProps({ breadcrumbs: [{ title: 'MCP éditorial', href: '/editorial-mcp' }] });
 
     const createToken = (event: React.FormEvent) => {
         event.preventDefault();
-        router.post('/editorial-mcp/tokens', { name }, { onSuccess: () => setName('') });
+        router.post('/editorial-mcp/tokens', { name, provider }, { onSuccess: () => setName('') });
     };
     const copyToken = async () => {
         if (!newToken) return;
@@ -42,7 +43,7 @@ export default function EditorialMcpIndex() {
             </header>
 
             {newToken && <section className="app-panel space-y-3 border-primary p-5">
-                <div className="flex items-center gap-2 font-semibold"><KeyRound className="size-4" />Jeton créé pour {newToken.name}</div>
+                <div className="flex items-center gap-2 font-semibold"><KeyRound className="size-4" />Jeton créé pour {newToken.provider} · {newToken.name}</div>
                 <p className="text-sm">Copie-le maintenant : il ne sera plus affiché après avoir quitté cette page.</p>
                 <div className="flex flex-wrap gap-2"><code className="bg-muted flex-1 rounded p-3 text-xs break-all">{newToken.token}</code><Button type="button" variant="outline" onClick={copyToken}><Copy className="mr-2 size-4" />{copied ? 'Copié' : 'Copier'}</Button></div>
             </section>}
@@ -50,13 +51,18 @@ export default function EditorialMcpIndex() {
             <section className="app-panel space-y-4 p-5">
                 <h2 className="flex items-center gap-2 text-lg font-semibold"><KeyRound className="size-5" />Accès des assistants</h2>
                 <form onSubmit={createToken} className="flex flex-wrap gap-2">
-                    <Input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder="Nom, ex. ChatGPT éditorial" className="min-w-64 flex-1" />
+                    <label className="grid min-w-56 flex-1 gap-1 text-xs font-medium">Provider
+                        <Input value={provider} onChange={(event) => setProvider(event.target.value)} maxLength={80} placeholder="ChatGPT, Claude, Cursor…" />
+                    </label>
+                    <label className="grid min-w-56 flex-1 gap-1 text-xs font-medium">Nom de l’utilisateur ou de la connexion
+                        <Input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder="Ex. Aristide" />
+                    </label>
                     <Button type="submit"><Plus className="mr-2 size-4" />Créer un jeton</Button>
-                    {errors.name && <span className="text-destructive w-full text-sm">{errors.name}</span>}
+                    {(errors.name || errors.provider) && <span className="text-destructive w-full text-sm">{errors.name || errors.provider}</span>}
                 </form>
                 <div className="divide-y rounded-md border">
                     {tokens.map((token) => <div key={token.id} className="flex flex-wrap items-center gap-3 p-3">
-                        <div className="min-w-0 flex-1"><div className="font-medium">{token.name} <span className="text-muted-foreground ml-2 font-mono text-xs">{token.preview}</span></div><div className="text-muted-foreground mt-1 text-xs">Créé par {token.creator ?? 'administrateur'} · dernière utilisation : {formatDate(token.last_used_at)}</div></div>
+                        <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2 font-medium"><Badge variant="outline">{token.provider}</Badge>{token.name}<span className="text-muted-foreground font-mono text-xs">{token.preview}</span></div><div className="text-muted-foreground mt-1 text-xs">Créé par {token.creator ?? 'administrateur'} · dernière utilisation : {formatDate(token.last_used_at)}</div></div>
                         {token.revoked_at ? <Badge variant="destructive">Révoqué</Badge> : <><Badge variant="success">Actif</Badge><Button variant="outline" size="sm" onClick={() => router.delete(`/editorial-mcp/tokens/${token.id}`)}><Trash2 className="mr-2 size-4" />Révoquer</Button></>}
                     </div>)}
                     {tokens.length === 0 && <p className="text-muted-foreground p-4 text-sm">Aucun jeton créé.</p>}

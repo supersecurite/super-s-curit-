@@ -4,7 +4,7 @@
 
 - Endpoint distant : `/mcp/editorial`
 - Authentification : `Authorization: Bearer <jeton>`
-- Jetons : page back-office `/editorial-mcp`, créés et révoqués par un administrateur.
+- Jetons : page back-office `/editorial-mcp`, créés et révoqués individuellement par un administrateur. Plusieurs connexions sont possibles ; chacune possède un provider (par exemple `ChatGPT`), un nom d'utilisateur ou d'instance (par exemple `Aristide`), un propriétaire créateur, un aperçu et un état de révocation.
 - Le jeton brut n'est affiché qu'à sa création ; seule son empreinte SHA-256 est stockée.
 
 ## Outils

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
-#[Fillable(['user_id', 'name', 'token_hash', 'token_preview', 'last_used_at', 'revoked_at'])]
+#[Fillable(['user_id', 'name', 'provider', 'token_hash', 'token_preview', 'last_used_at', 'revoked_at'])]
 class EditorialMcpToken extends Model
 {
     protected function casts(): array
@@ -18,12 +18,13 @@ class EditorialMcpToken extends Model
     /**
      * @return array{model: self, token: string}
      */
-    public static function generate(string $name, ?User $user = null): array
+    public static function generate(string $name, string $provider, ?User $user = null): array
     {
         $plainToken = 'ss_mcp_'.Str::random(56);
         $model = static::query()->create([
             'user_id' => $user?->id,
             'name' => $name,
+            'provider' => $provider,
             'token_hash' => hash('sha256', $plainToken),
             'token_preview' => substr($plainToken, 0, 18).'…'.substr($plainToken, -6),
         ]);
