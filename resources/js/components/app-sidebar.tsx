@@ -127,11 +127,6 @@ function buildNavGroups(
             href: '/seo-keywords',
             icon: SearchCheck,
         });
-        editorialChildren.push(
-            { title: 'MCP - Connecteurs', href: '/editorial-mcp', icon: Bot },
-            { title: 'MCP - Propositions', href: '/editorial-mcp/proposals', icon: Bot },
-            { title: 'MCP - Outils', href: '/editorial-mcp/tools', icon: Bot },
-        );
     }
 
     if (editorialChildren.length > 1) {
@@ -155,6 +150,17 @@ function buildNavGroups(
                     ...item,
                     icon: item.title === articlesLabel ? Newspaper : Shield,
                 },
+            ],
+        });
+    }
+
+    if (isAdmin) {
+        groups.push({
+            title: 'MCP',
+            items: [
+                { title: 'Connecteurs', href: '/editorial-mcp', icon: Bot },
+                { title: 'Propositions', href: '/editorial-mcp/proposals', icon: Shield },
+                { title: 'Outils', href: '/editorial-mcp/tools', icon: SearchCheck },
             ],
         });
     }
