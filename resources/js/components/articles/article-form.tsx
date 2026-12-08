@@ -2,6 +2,7 @@ import { Link, router } from '@inertiajs/react';
 import { Save } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import Editor from '@/components/lexical-editor/editor';
+import ArticleSeoFields from '@/components/articles/article-seo-fields';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -31,6 +32,8 @@ export type ArticleFormData = {
     content_zh?: string | null;
     category: string;
     tags: string[];
+    seo_title?: string | null;
+    seo_description?: string | null;
     featured: boolean;
     published_at: string;
     status: string;
@@ -75,6 +78,8 @@ export default function ArticleForm({
         content_zh: article?.content_zh ?? '',
         category: article?.category ?? '',
         tags: (article?.tags ?? []).join(', '),
+        seo_title: article?.seo_title ?? '',
+        seo_description: article?.seo_description ?? '',
         featured: article?.featured ?? false,
         status: article?.status ?? 'pending_approval',
         published_at: article?.published_at
@@ -130,6 +135,8 @@ export default function ArticleForm({
         payload.append('content_en', formData.content_en);
         payload.append('content_zh', formData.content_zh);
         payload.append('category', formData.category);
+        payload.append('seo_title', formData.seo_title);
+        payload.append('seo_description', formData.seo_description);
         if (canFeature) {
             payload.append('featured', formData.featured ? '1' : '0');
         }
@@ -426,6 +433,14 @@ export default function ArticleForm({
                             <InputError message={errors.tags} />
                         </div>
                     </div>
+
+                    <ArticleSeoFields
+                        idPrefix="article"
+                        title={formData.seo_title}
+                        description={formData.seo_description}
+                        errors={errors}
+                        onChange={(field, value) => updateField(field, value)}
+                    />
 
                     {canFeature ? (
                         <div className="app-panel space-y-4 p-6">

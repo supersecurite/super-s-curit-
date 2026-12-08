@@ -106,8 +106,12 @@ class SeoPageRegistry
                     ?? Str::limit(Article::extractTextFromContent($localized['content']), 160);
 
                 return [
-                    'title' => $localized['title'].' | '.config('seo.site_name'),
-                    'description' => $description,
+                    'title' => app()->getLocale() === 'fr' && filled($article->seo_title)
+                        ? $article->seo_title
+                        : $localized['title'].' | '.config('seo.site_name'),
+                    'description' => app()->getLocale() === 'fr' && filled($article->seo_description)
+                        ? $article->seo_description
+                        : $description,
                     'og_image' => $article->image_url ?? config('seo.default_og_image'),
                     'og_image_alt' => $localized['title'].' — '.config('seo.site_name'),
                     'og_type' => 'article',
@@ -128,8 +132,12 @@ class SeoPageRegistry
                     ?? Str::limit(SecurityTip::extractTextFromContent($localized['content']), 160);
 
                 return [
-                    'title' => $localized['title'].' | '.config('seo.site_name'),
-                    'description' => $description,
+                    'title' => app()->getLocale() === 'fr' && filled($securityTip->seo_title)
+                        ? $securityTip->seo_title
+                        : $localized['title'].' | '.config('seo.site_name'),
+                    'description' => app()->getLocale() === 'fr' && filled($securityTip->seo_description)
+                        ? $securityTip->seo_description
+                        : $description,
                     'og_image' => $securityTip->image_url ?? config('seo.default_og_image'),
                     'og_image_alt' => $localized['title'].' — '.config('seo.site_name'),
                     'og_type' => 'article',

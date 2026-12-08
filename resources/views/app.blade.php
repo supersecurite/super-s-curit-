@@ -11,6 +11,7 @@
         <link rel="manifest" href="/site.webmanifest">
         <meta name="theme-color" content="#ed1c24">
         <meta name="color-scheme" content="light">
+        <meta name="msvalidate.01" content="8742631EDFC3B159FEC2B0826A4C6A32" />
 
         @fonts
 

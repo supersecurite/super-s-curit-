@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\SecurityTip;
 use App\Support\PublicContentSort;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -62,7 +63,7 @@ class SecurityTipController extends Controller
     {
         abort_unless($securityTip->isPublished(), 404);
 
-        $securityTip->increment('views');
+        DB::table('security_tips')->where('id', $securityTip->getKey())->increment('views');
         $securityTip->refresh();
 
         $relatedSecurityTips = SecurityTip::query()

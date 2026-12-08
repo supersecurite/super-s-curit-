@@ -20,9 +20,14 @@ class SitemapController extends Controller
 
         foreach (SitemapEntries::all() as $page) {
             $url = Url::create(url($page['path']))
-                ->setLastModificationDate($this->lastModified->resolve($page))
                 ->setChangeFrequency($page['changefreq'] ?? 'monthly')
                 ->setPriority($page['priority'] ?? 0.5);
+
+            $lastModified = $this->lastModified->resolve($page);
+
+            if ($lastModified !== null) {
+                $url->setLastModificationDate($lastModified);
+            }
 
             if (! empty($page['image'])) {
                 $url->addImage(url($page['image']));

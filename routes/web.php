@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\MarketingMessageTemplateController as AdminMarket
 use App\Http\Controllers\Admin\PartnerController as AdminPartnerController;
 use App\Http\Controllers\Admin\SecurityAgentApplicationController as AdminSecurityAgentApplicationController;
 use App\Http\Controllers\Admin\SecurityTipController as AdminSecurityTipController;
+use App\Http\Controllers\Admin\SeoKeywordController as AdminSeoKeywordController;
 use App\Http\Controllers\Admin\WhatsAppAccountController as AdminWhatsAppAccountController;
 use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\DashboardController;
@@ -70,6 +71,11 @@ Route::post('/analytics/duration', [AnalyticsController::class, 'updateDuration'
 Route::get('/analytics/duration', fn () => redirect()->route('analytics.index'));
 
 Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('seo-keywords', [AdminSeoKeywordController::class, 'index'])
+        ->name('seo-keywords.index');
+    Route::put('seo-keywords', [AdminSeoKeywordController::class, 'update'])
+        ->name('seo-keywords.update');
+
     Route::put('backoffice/locale', [BackofficeLocaleController::class, 'update'])
         ->name('backoffice.locale.update');
 

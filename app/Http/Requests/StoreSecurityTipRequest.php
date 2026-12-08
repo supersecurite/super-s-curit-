@@ -32,6 +32,8 @@ class StoreSecurityTipRequest extends FormRequest
             'category' => ['nullable', 'string', 'max:255'],
             'tags' => ['nullable', 'array'],
             'tags.*' => ['string', 'max:50'],
+            'seo_title' => ['nullable', 'string', 'max:255'],
+            'seo_description' => ['nullable', 'string', 'max:1000'],
             'featured' => ['nullable', 'boolean'],
             'published_at' => ['nullable', 'date'],
         ];

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Support\PublicContentSort;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -62,7 +63,7 @@ class ArticleController extends Controller
     {
         abort_unless($article->isPublished(), 404);
 
-        $article->increment('views');
+        DB::table('articles')->where('id', $article->getKey())->increment('views');
         $article->refresh();
 
         $relatedArticles = Article::query()

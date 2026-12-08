@@ -1,0 +1,154 @@
+{
+  "schema_version": "1.0",
+  "reporting_period": {
+    "start_date": "2026-12-01",
+    "end_date": "2026-12-31",
+    "timezone": "Africa/Conakry",
+    "generated_at": "2027-01-05T12:00:00Z"
+  },
+  "site": {
+    "name": "Super Sécurité",
+    "production_origin": "https://supersecurite.com",
+    "branch": "V2"
+  },
+  "sources": [
+    {
+      "name": "google_search_console",
+      "file": "gsc-pages-queries-2026-12.json",
+      "exported_at": "2027-01-05T12:00:00Z",
+      "dimensions": ["page", "query", "country", "device", "search_type"],
+      "filters": {"search_type": "web", "brand_filter": "unsegmented"}
+    },
+    {
+      "name": "bing_webmaster_tools",
+      "file": "bing-pages-queries-2026-12.json",
+      "exported_at": "2027-01-05T12:00:00Z",
+      "dimensions": ["page", "query", "country", "device"],
+      "filters": {"search_type": "web", "brand_filter": "unsegmented"}
+    },
+    {
+      "name": "ai_performance",
+      "file": "bing-ai-performance-2026-12.json",
+      "exported_at": "2027-01-05T12:00:00Z",
+      "dimensions": ["provider", "url", "grounding_query"],
+      "filters": {}
+    },
+    {
+      "name": "ga4",
+      "file": "ga4-organic-landing-pages-2026-12.json",
+      "exported_at": "2027-01-05T12:00:00Z",
+      "dimensions": ["landing_page", "session_default_channel_group", "device_category"],
+      "filters": {"session_default_channel_group": "Organic Search"}
+    },
+    {
+      "name": "technical_crawl",
+      "file": "crawl-2026-12.json",
+      "exported_at": "2027-01-05T12:00:00Z",
+      "dimensions": ["url", "status_code", "indexability", "canonical", "title", "h1", "hreflang", "word_count"]
+    },
+    {
+      "name": "pagespeed_or_crux",
+      "file": "cwv-2026-12.json",
+      "exported_at": "2027-01-05T12:00:00Z",
+      "dimensions": ["url_or_template", "device", "data_type"]
+    },
+    {
+      "name": "google_business_profile",
+      "file": "gbp-2026-12.json",
+      "exported_at": "2027-01-05T12:00:00Z",
+      "dimensions": ["metric", "period"]
+    }
+  ],
+  "search_console_rows": [
+    {
+      "page": "https://supersecurite.com/entreprise",
+      "query": "société de sécurité conakry",
+      "country": "GIN",
+      "device": "MOBILE",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0.0,
+      "position": 0.0
+    }
+  ],
+  "bing_webmaster_rows": [
+    {
+      "page": "https://supersecurite.com/entreprise",
+      "query": "société de sécurité conakry",
+      "country": "GIN",
+      "device": "MOBILE",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0.0,
+      "position": 0.0
+    }
+  ],
+  "ai_citation_rows": [
+    {
+      "provider": "microsoft_copilot",
+      "url": "https://supersecurite.com/entreprise",
+      "grounding_query": "",
+      "citations": 0
+    }
+  ],
+  "analytics_rows": [
+    {
+      "landing_page": "/entreprise",
+      "sessions": 0,
+      "engaged_sessions": 0,
+      "key_events": 0,
+      "qualified_leads": 0,
+      "revenue_or_lead_value": null,
+      "currency": "GNF"
+    }
+  ],
+  "technical_crawl_rows": [
+    {
+      "url": "https://supersecurite.com/entreprise",
+      "status_code": 200,
+      "indexability": "indexable",
+      "canonical": "https://supersecurite.com/entreprise",
+      "title": "",
+      "h1": "",
+      "hreflang": {"fr": "", "en": "", "x-default": ""},
+      "word_count": 0,
+      "structured_data_types": ["Organization", "Service"],
+      "notes": ""
+    }
+  ],
+  "core_web_vitals_rows": [
+    {
+      "url_or_template": "service-page",
+      "device": "mobile",
+      "data_type": "field",
+      "lcp_ms": null,
+      "inp_ms": null,
+      "cls": null,
+      "sample_size": null
+    }
+  ],
+  "business_profile_rows": [
+    {"metric": "website_clicks", "value": 0},
+    {"metric": "calls", "value": 0},
+    {"metric": "direction_requests", "value": 0},
+    {"metric": "reviews_received", "value": 0},
+    {"metric": "average_rating", "value": null}
+  ],
+  "editorial_updates": [
+    {
+      "url": "https://supersecurite.com/actualites/exemple",
+      "action": "updated",
+      "primary_intent": "",
+      "evidence_or_source": "",
+      "reviewer": "",
+      "published_or_updated_at": "2026-12-15",
+      "business_cta": ""
+    }
+  ],
+  "notes_and_caveats": [
+    "Le domaine configuré pour cet exemple est https://supersecurite.com. Remplacer les lignes et chiffres par les exports réels avant analyse.",
+    "Les lignes chiffrées sont des exemples vides, à remplacer par les exports réels.",
+    "Ne pas inclure nom, téléphone, email ou autre donnée personnelle de prospect."
+  ]
+}
+

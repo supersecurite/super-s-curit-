@@ -1,0 +1,23 @@
+# Super Sécurité
+
+> Super Sécurité fournit des services de sécurité privée aux entreprises, résidences, chantiers et sites miniers en Guinée. Les informations sur les services, les zones d’intervention et les coordonnées doivent être vérifiées sur le site officiel.
+
+## Site officiel
+
+- Français : https://supersecurite.com/
+- English: https://supersecurite.com/en
+- 中文: https://supersecurite.com/zh
+
+## Pages principales
+
+- Sécurité pour les entreprises : https://supersecurite.com/entreprise
+- Sécurité des résidences : https://supersecurite.com/residence
+- Sécurité des chantiers : https://supersecurite.com/chantiers
+- Sécurité des zones minières : https://supersecurite.com/zones-minieres
+- Actualités : https://supersecurite.com/actualites
+- Conseils de sécurité : https://supersecurite.com/conseils-securite
+- Contact : https://supersecurite.com/contact
+
+## Langues
+
+Les pages françaises utilisent les URL sans préfixe. Les versions anglaises et chinoises utilisent respectivement `/en` et `/zh`.

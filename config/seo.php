@@ -41,9 +41,9 @@ return [
         'address_country' => 'GN',
         'address_locality' => 'Conakry',
         'address_street' => 'Lambanyi, en face de Cis Media',
-        'geo_latitude' => '9.6412',
-        'geo_longitude' => '-13.5784',
-        'opening_hours' => 'Mo-Su 00:00-24:00',
+        'geo_latitude' => env('SUPER_SECURITE_MAP_LAT', '9.644482'),
+        'geo_longitude' => env('SUPER_SECURITE_MAP_LNG', '-13.609500'),
+        'opening_hours' => 'Mo-Su 00:00-23:59',
     ],
 
     'services' => [
@@ -481,6 +481,8 @@ return [
     ],
 
     'ai_crawlers' => [
+        'bingbot',
+        'BingPreview',
         'GPTBot',
         'ChatGPT-User',
         'OAI-SearchBot',

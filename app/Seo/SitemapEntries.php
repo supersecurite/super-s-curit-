@@ -77,6 +77,11 @@ class SitemapEntries
             }
         }
 
+        $merged = collect($merged)
+            ->reject(fn (array $entry): bool => ! self::isIndexableForLocale($entry['path'], LocaleUrl::defaultLocale()))
+            ->values()
+            ->all();
+
         $staticPaths = collect($merged)->pluck('path')->all();
         $localizedStatic = [];
 
@@ -89,6 +94,10 @@ class SitemapEntries
                 }
 
                 $localizedPath = LocaleUrl::localizePath($entry['path'], $locale);
+
+                if (! self::isIndexableForLocale($entry['path'], $locale)) {
+                    continue;
+                }
 
                 if (in_array($localizedPath, $staticPaths, true)) {
                     continue;
@@ -136,5 +145,16 @@ class SitemapEntries
         }
 
         return $localizedStatic;
+    }
+
+    private static function isIndexableForLocale(string $path, string $locale): bool
+    {
+        $path = LocaleUrl::stripLocalePrefix($path);
+        $configKey = LocaleUrl::isDefault($locale) ? 'seo.pages' : "seo_{$locale}.pages";
+        $localizedPage = collect(config($configKey, []))->firstWhere('path', $path);
+        $defaultPage = collect(config('seo.pages', []))->firstWhere('path', $path);
+        $robots = strtolower((string) ($localizedPage['robots'] ?? $defaultPage['robots'] ?? 'index, follow'));
+
+        return ! str_contains($robots, 'noindex');
     }
 }

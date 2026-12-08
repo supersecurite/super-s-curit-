@@ -9,6 +9,7 @@ import {
     Images,
     LayoutGrid,
     Newspaper,
+    SearchCheck,
     Shield,
     UserPlus,
     Users,
@@ -74,6 +75,7 @@ function buildNavGroups(
     permissions: string[],
     badges: NavBadges,
     canApprove: { articles: boolean; conseils: boolean },
+    isAdmin: boolean,
     t: Translate,
 ): NavGroup[] {
     const groups: NavGroup[] = [];
@@ -115,6 +117,14 @@ function buildNavGroups(
             ...(canApprove.conseils && badges.conseils > 0
                 ? { badge: badges.conseils }
                 : {}),
+        });
+    }
+
+    if (isAdmin) {
+        editorialChildren.push({
+            title: t('nav.seo_keywords', 'SEO — mots-clés'),
+            href: '/seo-keywords',
+            icon: SearchCheck,
         });
     }
 
@@ -375,6 +385,7 @@ export function AppSidebar() {
             articles: canApproveArticles,
             conseils: canApproveConseils,
         },
+        auth.user?.is_admin ?? false,
         t,
     );
 

@@ -2,7 +2,10 @@
 
 namespace App\Seo;
 
+use App\Models\Article;
+use App\Models\SecurityTip;
 use App\Support\BusinessLocation;
+use App\Support\LocalizedCmsContent;
 use Illuminate\Http\Request;
 
 class StructuredDataBuilder
@@ -36,6 +39,19 @@ class StructuredDataBuilder
             $this->webPageNode($canonical, $webpageId, $websiteId, $orgId, $pageMeta),
             $this->breadcrumbNode($canonical, $webpageId, $siteUrl, $path, $services),
         ];
+
+        if ($pageMeta['schema_type'] === 'Article') {
+            $article = $this->articleNode(
+                $this->registry->logicalPath($request),
+                $canonical,
+                $orgId,
+                $pageMeta,
+            );
+
+            if ($article !== null) {
+                $graph[] = $article;
+            }
+        }
 
         $faqs = $this->registry->faqsForPath($path);
 
@@ -181,8 +197,8 @@ class StructuredDataBuilder
             ],
             'geo' => [
                 '@type' => 'GeoCoordinates',
-                'latitude' => $organization['geo_latitude'],
-                'longitude' => $organization['geo_longitude'],
+                'latitude' => (float) $organization['geo_latitude'],
+                'longitude' => (float) $organization['geo_longitude'],
             ],
             'additionalProperty' => [
                 '@type' => 'PropertyValue',
@@ -218,7 +234,6 @@ class StructuredDataBuilder
             'description' => $organization['description'],
             'email' => $email,
             'telephone' => $phone,
-            'priceRange' => '$$',
             'openingHours' => $organization['opening_hours'],
             'areaServed' => $organization['area_served'],
             'contactPoint' => $this->contactPoints($email, $phone, $siteUrl),
@@ -230,8 +245,8 @@ class StructuredDataBuilder
             ],
             'geo' => [
                 '@type' => 'GeoCoordinates',
-                'latitude' => $organization['geo_latitude'],
-                'longitude' => $organization['geo_longitude'],
+                'latitude' => (float) $organization['geo_latitude'],
+                'longitude' => (float) $organization['geo_longitude'],
             ],
             'hasMap' => BusinessLocation::directionsUrl(),
             'parentOrganization' => ['@id' => $orgId],
@@ -255,7 +270,7 @@ class StructuredDataBuilder
                 'telephone' => $phone,
                 'email' => $email,
                 'availableLanguage' => ['French', 'English'],
-                'areaServed' => 'Worldwide',
+                'areaServed' => config('seo.organization.area_served'),
             ],
             [
                 '@type' => 'ContactPoint',
@@ -355,7 +370,9 @@ class StructuredDataBuilder
         string $orgId,
         array $pageMeta,
     ): array {
-        $schemaType = $pageMeta['schema_type'];
+        $schemaType = $pageMeta['schema_type'] === 'Article'
+            ? 'WebPage'
+            : $pageMeta['schema_type'];
 
         $node = [
             '@type' => $schemaType,
@@ -377,7 +394,47 @@ class StructuredDataBuilder
             $node['mainEntity'] = ['@id' => "{$canonical}#business"];
         }
 
+        if ($pageMeta['schema_type'] === 'Article') {
+            $node['mainEntity'] = ['@id' => "{$canonical}#article"];
+        }
+
         return $node;
+    }
+
+    /**
+     * @param  array<string, mixed>  $pageMeta
+     * @return array<string, mixed>|null
+     */
+    private function articleNode(string $path, string $canonical, string $orgId, array $pageMeta): ?array
+    {
+        if (preg_match('#^/actualites/([a-z0-9-]+)$#', $path, $matches) === 1) {
+            $content = Article::query()->published()->where('slug', $matches[1])->first();
+        } elseif (preg_match('#^/conseils-securite/([a-z0-9-]+)$#', $path, $matches) === 1) {
+            $content = SecurityTip::query()->published()->where('slug', $matches[1])->first();
+        } else {
+            return null;
+        }
+
+        if ($content === null) {
+            return null;
+        }
+
+        $localized = LocalizedCmsContent::for($content);
+        $image = $content->image_url;
+
+        return array_filter([
+            '@type' => 'Article',
+            '@id' => "{$canonical}#article",
+            'headline' => $localized['title'],
+            'description' => $pageMeta['description'],
+            'image' => $image ? [url($image)] : null,
+            'datePublished' => $content->published_at?->toAtomString(),
+            'dateModified' => $content->updated_at?->toAtomString(),
+            'author' => ['@id' => $orgId],
+            'publisher' => ['@id' => $orgId],
+            'mainEntityOfPage' => ['@id' => "{$canonical}#webpage"],
+            'inLanguage' => app()->getLocale(),
+        ], fn (mixed $value): bool => $value !== null);
     }
 
     /**
