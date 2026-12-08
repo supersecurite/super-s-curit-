@@ -8,9 +8,15 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // MySQL may have created the table before failing on a later index statement.
+        // In that case, keep the existing data and let the migration complete.
+        if (Schema::hasTable('seo_page_targets')) {
+            return;
+        }
+
         Schema::create('seo_page_targets', function (Blueprint $table): void {
             $table->id();
-            $table->string('path', 500);
+            $table->string('path', 180);
             $table->string('locale', 5);
             $table->string('primary_keyword', 255)->nullable();
             $table->text('related_keywords')->nullable();
@@ -24,7 +30,8 @@ return new class extends Migration
             $table->date('metrics_checked_at')->nullable();
             $table->timestamps();
             $table->unique(['path', 'locale']);
-            $table->index(['locale', 'primary_keyword']);
+            // No keyword index: this admin table is small, and older MySQL builds
+            // reject the full utf8mb4 locale + keyword composite key.
         });
     }
 
