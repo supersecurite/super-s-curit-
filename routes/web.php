@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\MarketingMessageTemplateController as AdminMarket
 use App\Http\Controllers\Admin\PartnerController as AdminPartnerController;
 use App\Http\Controllers\Admin\SecurityAgentApplicationController as AdminSecurityAgentApplicationController;
 use App\Http\Controllers\Admin\SecurityTipController as AdminSecurityTipController;
+use App\Http\Controllers\Admin\EditorialMcpController;
 use App\Http\Controllers\Admin\SeoKeywordController as AdminSeoKeywordController;
 use App\Http\Controllers\Admin\WhatsAppAccountController as AdminWhatsAppAccountController;
 use App\Http\Controllers\AnalyticsController;
@@ -77,6 +78,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('seo-keywords.edit');
     Route::put('seo-keywords', [AdminSeoKeywordController::class, 'update'])
         ->name('seo-keywords.update');
+
+    Route::middleware('admin')->prefix('editorial-mcp')->name('editorial-mcp.')->group(function (): void {
+        Route::get('/', [EditorialMcpController::class, 'index'])->name('index');
+        Route::post('tokens', [EditorialMcpController::class, 'storeToken'])->name('tokens.store');
+        Route::delete('tokens/{token}', [EditorialMcpController::class, 'destroyToken'])->name('tokens.destroy');
+        Route::post('proposals/{action}/approve', [EditorialMcpController::class, 'approve'])->name('proposals.approve');
+        Route::post('proposals/{action}/reject', [EditorialMcpController::class, 'reject'])->name('proposals.reject');
+    });
 
     Route::put('backoffice/locale', [BackofficeLocaleController::class, 'update'])
         ->name('backoffice.locale.update');

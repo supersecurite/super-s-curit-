@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
     BarChart3,
+    Bot,
     Briefcase,
     Contact,
     Globe,
@@ -125,6 +126,11 @@ function buildNavGroups(
             title: t('nav.seo_keywords', 'SEO du site'),
             href: '/seo-keywords',
             icon: SearchCheck,
+        });
+        editorialChildren.push({
+            title: 'MCP éditorial',
+            href: '/editorial-mcp',
+            icon: Bot,
         });
     }
 

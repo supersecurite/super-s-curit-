@@ -1,0 +1,100 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Actions\EditorialMcp\ApplyEditorialAction;
+use App\Http\Controllers\Controller;
+use App\Models\EditorialAiAction;
+use App\Models\EditorialMcpToken;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class EditorialMcpController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        abort_unless($request->user()?->isAdmin(), 403);
+
+        return Inertia::render('editorial-mcp/index', [
+            'tokens' => EditorialMcpToken::query()->with('user:id,name')->latest()->get()->map(fn (EditorialMcpToken $token) => [
+                'id' => $token->id,
+                'name' => $token->name,
+                'preview' => $token->token_preview,
+                'creator' => $token->user?->name,
+                'last_used_at' => $token->last_used_at?->toIso8601String(),
+                'revoked_at' => $token->revoked_at?->toIso8601String(),
+            ]),
+            'newToken' => session('newEditorialMcpToken'),
+            'proposals' => EditorialAiAction::query()->with('token:id,name')->latest()->paginate(20)->through(fn (EditorialAiAction $action) => [
+                'id' => $action->id,
+                'token_name' => $action->token?->name,
+                'tool_name' => $action->tool_name,
+                'action_type' => $action->action_type,
+                'entity_type' => $action->entity_type,
+                'summary' => $action->summary,
+                'reasoning' => $action->reasoning,
+                'parameters' => $action->parameters,
+                'previous_state' => $action->previous_state,
+                'result_payload' => $action->result_payload,
+                'status' => $action->status,
+                'admin_notes' => $action->admin_notes,
+                'created_at' => $action->created_at?->toIso8601String(),
+            ]),
+            'mcpServerUrl' => url('/mcp/editorial'),
+            'tools' => [
+                ['name' => 'editorial_list_content', 'access' => 'read'],
+                ['name' => 'editorial_get_content', 'access' => 'read'],
+                ['name' => 'editorial_list_seo_pages', 'access' => 'read'],
+                ['name' => 'editorial_get_seo_page', 'access' => 'read'],
+                ['name' => 'editorial_propose_content_change', 'access' => 'proposal'],
+                ['name' => 'editorial_propose_seo_page_change', 'access' => 'proposal'],
+                ['name' => 'editorial_get_proposal_status', 'access' => 'read'],
+            ],
+        ]);
+    }
+
+    public function storeToken(Request $request): RedirectResponse
+    {
+        abort_unless($request->user()?->isAdmin(), 403);
+        $data = $request->validate(['name' => ['required', 'string', 'max:100']]);
+        $generated = EditorialMcpToken::generate($data['name'], $request->user());
+
+        return back()->with('newEditorialMcpToken', [
+            'name' => $generated['model']->name,
+            'token' => $generated['token'],
+        ]);
+    }
+
+    public function destroyToken(Request $request, EditorialMcpToken $token): RedirectResponse
+    {
+        abort_unless($request->user()?->isAdmin(), 403);
+        $token->revoke();
+
+        return back()->with('success', 'Jeton MCP révoqué.');
+    }
+
+    public function approve(Request $request, EditorialAiAction $action, ApplyEditorialAction $apply): RedirectResponse
+    {
+        abort_unless($request->user()?->isAdmin(), 403);
+        $apply->handle($action, $request->user());
+
+        return back()->with('success', 'Proposition approuvée et appliquée. Les créations restent en brouillon.');
+    }
+
+    public function reject(Request $request, EditorialAiAction $action): RedirectResponse
+    {
+        abort_unless($request->user()?->isAdmin(), 403);
+        abort_unless($action->canBeReviewed(), 409);
+        $data = $request->validate(['admin_notes' => ['nullable', 'string', 'max:2000']]);
+        $action->update([
+            'status' => 'rejected',
+            'reviewed_by' => $request->user()->id,
+            'reviewed_at' => now(),
+            'admin_notes' => $data['admin_notes'] ?? null,
+        ]);
+
+        return back()->with('success', 'Proposition rejetée.');
+    }
+}

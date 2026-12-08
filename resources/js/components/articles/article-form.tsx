@@ -34,6 +34,8 @@ export type ArticleFormData = {
     tags: string[];
     seo_title?: string | null;
     seo_description?: string | null;
+    seo_primary_keyword?: string | null;
+    seo_related_keywords?: string | null;
     featured: boolean;
     published_at: string;
     status: string;
@@ -80,6 +82,8 @@ export default function ArticleForm({
         tags: (article?.tags ?? []).join(', '),
         seo_title: article?.seo_title ?? '',
         seo_description: article?.seo_description ?? '',
+        seo_primary_keyword: article?.seo_primary_keyword ?? '',
+        seo_related_keywords: article?.seo_related_keywords ?? '',
         featured: article?.featured ?? false,
         status: article?.status ?? 'pending_approval',
         published_at: article?.published_at
@@ -137,6 +141,8 @@ export default function ArticleForm({
         payload.append('category', formData.category);
         payload.append('seo_title', formData.seo_title);
         payload.append('seo_description', formData.seo_description);
+        payload.append('seo_primary_keyword', formData.seo_primary_keyword);
+        payload.append('seo_related_keywords', formData.seo_related_keywords);
         if (canFeature) {
             payload.append('featured', formData.featured ? '1' : '0');
         }
@@ -438,6 +444,8 @@ export default function ArticleForm({
                         idPrefix="article"
                         title={formData.seo_title}
                         description={formData.seo_description}
+                        primaryKeyword={formData.seo_primary_keyword}
+                        relatedKeywords={formData.seo_related_keywords}
                         errors={errors}
                         onChange={(field, value) => updateField(field, value)}
                     />

@@ -58,6 +58,8 @@ class UpdateSecurityTipRequest extends FormRequest
             'tags.*' => ['string', 'max:50'],
             'seo_title' => ['nullable', 'string', 'max:255'],
             'seo_description' => ['nullable', 'string', 'max:1000'],
+            'seo_primary_keyword' => ['nullable', 'string', 'max:255'],
+            'seo_related_keywords' => ['nullable', 'string', 'max:5000'],
         ];
 
         if ($user !== null && $user->isAdmin()) {

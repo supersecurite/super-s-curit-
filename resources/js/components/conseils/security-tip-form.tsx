@@ -34,6 +34,8 @@ export type SecurityTipFormData = {
     tags: string[];
     seo_title?: string | null;
     seo_description?: string | null;
+    seo_primary_keyword?: string | null;
+    seo_related_keywords?: string | null;
     featured: boolean;
     published_at: string;
     status: string;
@@ -81,6 +83,8 @@ export default function SecurityTipForm({
         tags: (securityTip?.tags ?? []).join(', '),
         seo_title: securityTip?.seo_title ?? '',
         seo_description: securityTip?.seo_description ?? '',
+        seo_primary_keyword: securityTip?.seo_primary_keyword ?? '',
+        seo_related_keywords: securityTip?.seo_related_keywords ?? '',
         featured: securityTip?.featured ?? false,
         status: securityTip?.status ?? 'pending_approval',
         published_at: securityTip?.published_at
@@ -141,6 +145,8 @@ export default function SecurityTipForm({
         payload.append('category', formData.category);
         payload.append('seo_title', formData.seo_title);
         payload.append('seo_description', formData.seo_description);
+        payload.append('seo_primary_keyword', formData.seo_primary_keyword);
+        payload.append('seo_related_keywords', formData.seo_related_keywords);
         if (canFeature) {
             payload.append('featured', formData.featured ? '1' : '0');
         }
@@ -556,6 +562,8 @@ export default function SecurityTipForm({
                         idPrefix="security-tip"
                         title={formData.seo_title}
                         description={formData.seo_description}
+                        primaryKeyword={formData.seo_primary_keyword}
+                        relatedKeywords={formData.seo_related_keywords}
                         errors={errors}
                         onChange={(field, value) => updateField(field, value)}
                     />

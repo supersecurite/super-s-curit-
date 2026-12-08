@@ -1,0 +1,83 @@
+import { Head, router, setLayoutProps, usePage } from '@inertiajs/react';
+import { Bot, Check, Copy, KeyRound, Link2, Plus, ShieldCheck, Trash2, X } from 'lucide-react';
+import { useState } from 'react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+
+type Token = { id: number; name: string; preview: string; creator: string | null; last_used_at: string | null; revoked_at: string | null };
+type Proposal = { id: number; token_name: string | null; tool_name: string; action_type: string; entity_type: string; summary: string; reasoning: string; parameters: Record<string, unknown>; previous_state: Record<string, unknown> | null; result_payload: Record<string, unknown> | null; status: string; admin_notes: string | null; created_at: string | null };
+type PageProps = { tokens: Token[]; newToken: { name: string; token: string } | null; proposals: { data: Proposal[]; links: Array<{ url: string | null; label: string; active: boolean }> }; mcpServerUrl: string; tools: Array<{ name: string; access: 'read' | 'proposal' }>; errors?: Record<string, string> };
+
+const formatDate = (value: string | null) => value ? new Date(value).toLocaleString('fr-FR') : 'Jamais';
+
+export default function EditorialMcpIndex() {
+    const { tokens, newToken, proposals, mcpServerUrl, tools, errors = {} } = usePage<PageProps>().props;
+    const [name, setName] = useState('');
+    const [notes, setNotes] = useState<Record<number, string>>({});
+    const [copied, setCopied] = useState(false);
+    setLayoutProps({ breadcrumbs: [{ title: 'MCP éditorial', href: '/editorial-mcp' }] });
+
+    const createToken = (event: React.FormEvent) => {
+        event.preventDefault();
+        router.post('/editorial-mcp/tokens', { name }, { onSuccess: () => setName('') });
+    };
+    const copyToken = async () => {
+        if (!newToken) return;
+        await navigator.clipboard.writeText(newToken.token);
+        setCopied(true);
+    };
+
+    return <>
+        <Head title="MCP éditorial" />
+        <div className="mx-auto max-w-6xl space-y-6 p-4 md:p-6">
+            <header className="app-panel space-y-3 p-6">
+                <div className="flex items-center gap-3"><Bot className="size-6 text-primary" /><div><h1 className="text-2xl font-semibold">MCP éditorial</h1><p className="text-muted-foreground mt-1 text-sm">Connecte un assistant IA aux articles, conseils et réglages SEO. Les modifications restent en attente jusqu’à ton approbation.</p></div></div>
+                <div className="flex flex-wrap items-center gap-2 rounded-md border p-3 text-sm"><Link2 className="size-4" /><span className="font-medium">Adresse du serveur</span><code className="text-muted-foreground break-all">{mcpServerUrl}</code></div>
+                <div className="text-muted-foreground text-xs">Lecture directe pour consulter le contenu. Créations et modifications soumises à validation ; aucune publication automatique. Les positions, clics et impressions restent dans tes outils SEO externes.</div>
+            </header>
+
+            {newToken && <section className="app-panel space-y-3 border-primary p-5">
+                <div className="flex items-center gap-2 font-semibold"><KeyRound className="size-4" />Jeton créé pour {newToken.name}</div>
+                <p className="text-sm">Copie-le maintenant : il ne sera plus affiché après avoir quitté cette page.</p>
+                <div className="flex flex-wrap gap-2"><code className="bg-muted flex-1 rounded p-3 text-xs break-all">{newToken.token}</code><Button type="button" variant="outline" onClick={copyToken}><Copy className="mr-2 size-4" />{copied ? 'Copié' : 'Copier'}</Button></div>
+            </section>}
+
+            <section className="app-panel space-y-4 p-5">
+                <h2 className="flex items-center gap-2 text-lg font-semibold"><KeyRound className="size-5" />Accès des assistants</h2>
+                <form onSubmit={createToken} className="flex flex-wrap gap-2">
+                    <Input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder="Nom, ex. ChatGPT éditorial" className="min-w-64 flex-1" />
+                    <Button type="submit"><Plus className="mr-2 size-4" />Créer un jeton</Button>
+                    {errors.name && <span className="text-destructive w-full text-sm">{errors.name}</span>}
+                </form>
+                <div className="divide-y rounded-md border">
+                    {tokens.map((token) => <div key={token.id} className="flex flex-wrap items-center gap-3 p-3">
+                        <div className="min-w-0 flex-1"><div className="font-medium">{token.name} <span className="text-muted-foreground ml-2 font-mono text-xs">{token.preview}</span></div><div className="text-muted-foreground mt-1 text-xs">Créé par {token.creator ?? 'administrateur'} · dernière utilisation : {formatDate(token.last_used_at)}</div></div>
+                        {token.revoked_at ? <Badge variant="outline">Révoqué</Badge> : <><Badge variant="secondary">Actif</Badge><Button variant="outline" size="sm" onClick={() => router.delete(`/editorial-mcp/tokens/${token.id}`)}><Trash2 className="mr-2 size-4" />Révoquer</Button></>}
+                    </div>)}
+                    {tokens.length === 0 && <p className="text-muted-foreground p-4 text-sm">Aucun jeton créé.</p>}
+                </div>
+            </section>
+
+            <section className="app-panel space-y-3 p-5">
+                <h2 className="text-lg font-semibold">Outils exposés</h2>
+                <div className="grid gap-2 sm:grid-cols-2">
+                    {tools.map((tool) => <div key={tool.name} className="flex items-center justify-between gap-2 rounded border p-3"><code className="text-xs">{tool.name}</code><Badge variant={tool.access === 'read' ? 'outline' : 'secondary'}>{tool.access === 'read' ? 'Lecture' : 'Proposition à valider'}</Badge></div>)}
+                </div>
+            </section>
+
+            <section className="space-y-4">
+                <div className="flex items-center gap-2"><ShieldCheck className="size-5 text-primary" /><h2 className="text-lg font-semibold">Propositions éditoriales</h2></div>
+                {proposals.data.map((proposal) => <article key={proposal.id} className="app-panel space-y-4 p-5">
+                    <header className="flex flex-wrap items-center gap-2"><Badge variant={proposal.status === 'pending' ? 'secondary' : 'outline'}>{proposal.status === 'pending' ? 'En attente' : proposal.status}</Badge><span className="font-semibold">{proposal.summary}</span><span className="text-muted-foreground ml-auto text-xs">{proposal.token_name ?? 'Jeton supprimé'} · {formatDate(proposal.created_at)}</span></header>
+                    <p className="text-sm"><strong>Justification IA :</strong> {proposal.reasoning}</p>
+                    <details><summary className="cursor-pointer text-sm font-medium">Voir les champs proposés{proposal.previous_state ? ' et l’état actuel' : ''}</summary><div className="mt-3 grid gap-3 lg:grid-cols-2"><div><p className="mb-1 text-xs font-semibold">Proposition</p><pre className="bg-muted max-h-96 overflow-auto rounded p-3 text-xs whitespace-pre-wrap">{JSON.stringify(proposal.parameters, null, 2)}</pre></div>{proposal.previous_state && <div><p className="mb-1 text-xs font-semibold">État actuel</p><pre className="bg-muted max-h-96 overflow-auto rounded p-3 text-xs whitespace-pre-wrap">{JSON.stringify(proposal.previous_state, null, 2)}</pre></div>}</div></details>
+                    {proposal.status === 'pending' ? <div className="space-y-2 border-t pt-3"><label className="grid gap-1 text-sm">Note éventuelle en cas de rejet<textarea value={notes[proposal.id] ?? ''} onChange={(event) => setNotes((current) => ({ ...current, [proposal.id]: event.target.value }))} rows={2} maxLength={2000} className="border-input bg-background rounded-md border px-3 py-2" /></label><div className="flex justify-end gap-2"><Button variant="outline" onClick={() => router.post(`/editorial-mcp/proposals/${proposal.id}/reject`, { admin_notes: notes[proposal.id] || null })}><X className="mr-2 size-4" />Rejeter</Button><Button onClick={() => router.post(`/editorial-mcp/proposals/${proposal.id}/approve`)}><Check className="mr-2 size-4" />Approuver et appliquer</Button></div></div> : proposal.admin_notes && <p className="text-muted-foreground text-sm">Note : {proposal.admin_notes}</p>}
+                    {proposal.result_payload && <details><summary className="cursor-pointer text-sm font-medium">Résultat de l’application</summary><pre className="bg-muted mt-2 overflow-auto rounded p-3 text-xs whitespace-pre-wrap">{JSON.stringify(proposal.result_payload, null, 2)}</pre></details>}
+                </article>)}
+                {proposals.data.length === 0 && <div className="app-panel text-muted-foreground p-5 text-sm">Aucune proposition MCP pour le moment.</div>}
+                {proposals.links.length > 3 && <nav className="flex flex-wrap gap-2">{proposals.links.map((link, index) => <Button key={index} variant={link.active ? 'default' : 'outline'} size="sm" disabled={!link.url} onClick={() => link.url && router.visit(link.url)}>{link.label.replace('&laquo;', '«').replace('&raquo;', '»')}</Button>)}</nav>}
+            </section>
+        </div>
+    </>;
+}
