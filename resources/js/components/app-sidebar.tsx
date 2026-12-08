@@ -127,11 +127,11 @@ function buildNavGroups(
             href: '/seo-keywords',
             icon: SearchCheck,
         });
-        editorialChildren.push({
-            title: 'MCP éditorial',
-            href: '/editorial-mcp',
-            icon: Bot,
-        });
+        editorialChildren.push(
+            { title: 'MCP - Connecteurs', href: '/editorial-mcp', icon: Bot },
+            { title: 'MCP - Propositions', href: '/editorial-mcp/proposals', icon: Bot },
+            { title: 'MCP - Outils', href: '/editorial-mcp/tools', icon: Bot },
+        );
     }
 
     if (editorialChildren.length > 1) {

@@ -81,6 +81,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::middleware('admin')->prefix('editorial-mcp')->name('editorial-mcp.')->group(function (): void {
         Route::get('/', [EditorialMcpController::class, 'index'])->name('index');
+        Route::get('proposals', [EditorialMcpController::class, 'proposals'])->name('proposals.index');
+        Route::get('tools', [EditorialMcpController::class, 'tools'])->name('tools.index');
         Route::post('tokens', [EditorialMcpController::class, 'storeToken'])->name('tokens.store');
         Route::delete('tokens/{token}', [EditorialMcpController::class, 'destroyToken'])->name('tokens.destroy');
         Route::post('proposals/{action}/approve', [EditorialMcpController::class, 'approve'])->name('proposals.approve');
