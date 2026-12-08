@@ -3,9 +3,11 @@
 ## Serveur
 
 - Endpoint distant : `/mcp/editorial`
-- Authentification : `Authorization: Bearer <jeton>`
+- Authentification standard : `Authorization: Bearer <jeton>` ; compatibilité aussi avec l'en-tête `X-MCP-Token` et les paramètres query `token`, `api_key`, `apiKey`, `key`, `access_token` ou `mcp_token` pour les clients qui ne savent pas envoyer d'en-tête.
 - Jetons : page back-office `/editorial-mcp`, créés et révoqués individuellement par un administrateur. Plusieurs connexions sont possibles ; chacune possède un provider (par exemple `ChatGPT`), un nom d'utilisateur ou d'instance (par exemple `Aristide`), un propriétaire créateur, un aperçu et un état de révocation.
 - Le jeton brut n'est affiché qu'à sa création ; seule son empreinte SHA-256 est stockée.
+- La page de gestion permet de copier l'URL, l'en-tête Bearer, une configuration JSON et une URL avec jeton. L'URL avec jeton est un secret d'accès ; préfère l'en-tête Bearer lorsque le client le permet.
+- Une suppression de connecteur exige de retaper exactement `provider · nom`. Le jeton est supprimé immédiatement ; l'historique des propositions reste conservé.
 
 ## Outils
 

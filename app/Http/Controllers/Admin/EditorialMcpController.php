@@ -76,9 +76,9 @@ class EditorialMcpController extends Controller
     public function destroyToken(Request $request, EditorialMcpToken $token): RedirectResponse
     {
         abort_unless($request->user()?->isAdmin(), 403);
-        $token->revoke();
+        $token->delete();
 
-        return back()->with('success', 'Jeton MCP révoqué.');
+        return back()->with('success', 'Connecteur MCP supprimé. Les propositions passées restent dans l’historique.');
     }
 
     public function approve(Request $request, EditorialAiAction $action, ApplyEditorialAction $apply): RedirectResponse
