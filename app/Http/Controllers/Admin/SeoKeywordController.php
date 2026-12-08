@@ -38,7 +38,7 @@ class SeoKeywordController extends Controller
             ->groupBy('seo_page_target_id');
 
         $pages = collect($this->pageCatalog($locale))
-            ->map(function (array $page) use ($targets, $metricHistory): array {
+            ->map(function (array $page) use ($targets, $metricHistory, $locale): array {
                 $target = $targets->get($page['path']);
                 $history = $target === null ? collect() : $metricHistory->get($target->id, collect());
 
