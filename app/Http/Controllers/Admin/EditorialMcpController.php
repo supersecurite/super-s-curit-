@@ -15,7 +15,7 @@ class EditorialMcpController extends Controller
 {
     public function index(Request $request): Response
     {
-        abort_unless($request->user()?->isAdmin(), 403);
+        abort_unless($request->user()?->canAccessFeature('mcp'), 403);
 
         return Inertia::render('editorial-mcp/index', [
             'tokens' => EditorialMcpToken::query()->with('user:id,name')->latest()->get()->map(fn (EditorialMcpToken $token) => [
@@ -34,7 +34,7 @@ class EditorialMcpController extends Controller
 
     public function proposals(Request $request): Response
     {
-        abort_unless($request->user()?->isAdmin(), 403);
+        abort_unless($request->user()?->canAccessFeature('mcp'), 403);
 
         return Inertia::render('editorial-mcp/proposals', [
             'proposals' => EditorialAiAction::query()->with('token:id,name,provider')->latest()->paginate(20)->through(fn (EditorialAiAction $action) => [
@@ -57,7 +57,7 @@ class EditorialMcpController extends Controller
 
     public function tools(Request $request): Response
     {
-        abort_unless($request->user()?->isAdmin(), 403);
+        abort_unless($request->user()?->canAccessFeature('mcp'), 403);
 
         return Inertia::render('editorial-mcp/tools', [
             'mcpServerUrl' => url('/mcp/editorial'),
@@ -76,7 +76,7 @@ class EditorialMcpController extends Controller
 
     public function storeToken(Request $request): RedirectResponse
     {
-        abort_unless($request->user()?->isAdmin(), 403);
+        abort_unless($request->user()?->canAccessFeature('mcp'), 403);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'provider' => ['required', 'string', 'max:80'],
@@ -92,7 +92,7 @@ class EditorialMcpController extends Controller
 
     public function destroyToken(Request $request, EditorialMcpToken $token): RedirectResponse
     {
-        abort_unless($request->user()?->isAdmin(), 403);
+        abort_unless($request->user()?->canAccessFeature('mcp'), 403);
         $token->delete();
 
         return back()->with('success', 'Connecteur supprime. Les propositions passees restent dans l historique.');
@@ -100,7 +100,7 @@ class EditorialMcpController extends Controller
 
     public function approve(Request $request, EditorialAiAction $action, ApplyEditorialAction $apply): RedirectResponse
     {
-        abort_unless($request->user()?->isAdmin(), 403);
+        abort_unless($request->user()?->canAccessFeature('mcp'), 403);
         $apply->handle($action, $request->user());
 
         return back()->with('success', 'Proposition approuvee et appliquee. Les creations restent en brouillon.');
@@ -108,7 +108,7 @@ class EditorialMcpController extends Controller
 
     public function reject(Request $request, EditorialAiAction $action): RedirectResponse
     {
-        abort_unless($request->user()?->isAdmin(), 403);
+        abort_unless($request->user()?->canAccessFeature('mcp'), 403);
         abort_unless($action->canBeReviewed(), 409);
         $data = $request->validate(['admin_notes' => ['nullable', 'string', 'max:2000']]);
         $action->update([

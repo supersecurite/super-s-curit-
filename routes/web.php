@@ -79,7 +79,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('seo-keywords', [AdminSeoKeywordController::class, 'update'])
         ->name('seo-keywords.update');
 
-    Route::middleware('admin')->prefix('editorial-mcp')->name('editorial-mcp.')->group(function (): void {
+    Route::middleware('backoffice.permission:mcp')->prefix('editorial-mcp')->name('editorial-mcp.')->group(function (): void {
         Route::get('/', [EditorialMcpController::class, 'index'])->name('index');
         Route::get('proposals', [EditorialMcpController::class, 'proposals'])->name('proposals.index');
         Route::get('tools', [EditorialMcpController::class, 'tools'])->name('tools.index');

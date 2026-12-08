@@ -154,13 +154,19 @@ function buildNavGroups(
         });
     }
 
-    if (isAdmin) {
+    if (hasFeatureAccess(permissions, 'mcp')) {
         groups.push({
-            title: 'MCP',
+            title: t('nav.administration', 'Administration'),
             items: [
-                { title: 'Connecteurs', href: '/editorial-mcp', icon: Bot },
-                { title: 'Propositions', href: '/editorial-mcp/proposals', icon: Shield },
-                { title: 'Outils', href: '/editorial-mcp/tools', icon: SearchCheck },
+                {
+                    title: 'MCP',
+                    icon: Bot,
+                    children: [
+                        { title: 'Connecteurs', href: '/editorial-mcp' },
+                        { title: 'Propositions', href: '/editorial-mcp/proposals' },
+                        { title: 'Outils', href: '/editorial-mcp/tools' },
+                    ],
+                },
             ],
         });
     }

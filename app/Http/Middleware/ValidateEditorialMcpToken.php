@@ -26,7 +26,7 @@ class ValidateEditorialMcpToken
         }
         $token = is_string($plainToken) ? EditorialMcpToken::findValidToken(trim($plainToken)) : null;
 
-        if ($token === null || $token->user === null || ! $token->user->isAdmin()) {
+        if ($token === null || $token->user === null || ! $token->user->canAccessFeature('mcp')) {
             return response()->json(['error' => 'Jeton MCP éditorial invalide ou révoqué.'], 401);
         }
 

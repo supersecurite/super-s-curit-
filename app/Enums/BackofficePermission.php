@@ -6,6 +6,8 @@ enum BackofficePermission: string
 {
     case DashboardView = 'dashboard.view';
 
+    case McpManage = 'mcp.manage';
+
     case ArticlesView = 'articles.view';
     case ArticlesCreate = 'articles.create';
     case ArticlesUpdate = 'articles.update';
@@ -82,6 +84,7 @@ enum BackofficePermission: string
     {
         return match ($this->feature()) {
             'dashboard' => 'Tableau de bord',
+            'mcp' => 'MCP editorial',
             'articles' => 'Actualités',
             'conseils' => 'Conseils de sécurité',
             'gallery_images' => 'Galerie photos',
@@ -102,6 +105,7 @@ enum BackofficePermission: string
     {
         return match ($this) {
             self::DashboardView => 'Consulter',
+            self::McpManage => 'Gerer MCP : connecteurs, outils et propositions',
 
             self::ArticlesView, self::ConseilsView,
             self::GalleryImagesView, self::GalleryVideosView,
@@ -144,6 +148,7 @@ enum BackofficePermission: string
     {
         return match ($this) {
             self::DashboardView => 'Accéder au tableau de bord.',
+            self::McpManage => 'Gerer les connecteurs MCP, les outils et les propositions IA.',
 
             self::ArticlesView => 'Voir la liste des actualités dans le backoffice.',
             self::ArticlesCreate => 'Rédiger de nouvelles actualités.',
