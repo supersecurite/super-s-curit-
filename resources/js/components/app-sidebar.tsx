@@ -122,7 +122,7 @@ function buildNavGroups(
 
     if (isAdmin) {
         editorialChildren.push({
-            title: t('nav.seo_keywords', 'SEO — mots-clés'),
+            title: t('nav.seo_keywords', 'SEO du site'),
             href: '/seo-keywords',
             icon: SearchCheck,
         });

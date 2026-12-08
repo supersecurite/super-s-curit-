@@ -3,6 +3,7 @@
 namespace App\Seo;
 
 use App\Models\Article;
+use App\Models\SeoPageTarget;
 use App\Models\SecurityTip;
 use App\Support\LocaleUrl;
 use App\Support\LocalizedCmsContent;
@@ -34,6 +35,18 @@ class SeoPageRegistry
         $logicalPath = $this->logicalPath($request);
         $canonical = LocaleUrl::absolute($logicalPath);
         $meta = $this->metaForPath($logicalPath);
+        $pageTarget = SeoPageTarget::query()
+            ->where('path', $logicalPath)
+            ->where('locale', app()->getLocale())
+            ->first(['seo_title', 'seo_description']);
+
+        if (filled($pageTarget?->seo_title)) {
+            $meta['title'] = $pageTarget->seo_title;
+        }
+
+        if (filled($pageTarget?->seo_description)) {
+            $meta['description'] = $pageTarget->seo_description;
+        }
         $ogImagePath = $meta['og_image'] ?? config('seo.default_og_image');
         $siteUrl = rtrim((string) config('app.url'), '/');
 

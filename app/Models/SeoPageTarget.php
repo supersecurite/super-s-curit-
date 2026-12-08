@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 #[Fillable([
     'path',
     'locale',
+    'seo_title',
+    'seo_description',
     'primary_keyword',
     'related_keywords',
     'search_intent',

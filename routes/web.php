@@ -73,6 +73,8 @@ Route::get('/analytics/duration', fn () => redirect()->route('analytics.index'))
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('seo-keywords', [AdminSeoKeywordController::class, 'index'])
         ->name('seo-keywords.index');
+    Route::get('seo-keywords/edit', [AdminSeoKeywordController::class, 'edit'])
+        ->name('seo-keywords.edit');
     Route::put('seo-keywords', [AdminSeoKeywordController::class, 'update'])
         ->name('seo-keywords.update');
 

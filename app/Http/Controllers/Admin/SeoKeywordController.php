@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\SecurityTip;
 use App\Models\SeoPageTarget;
-use App\Models\SeoPageTargetMetric;
 use App\Support\LocaleUrl;
 use App\Support\LocalizedCmsContent;
 use App\Seo\LocalizedSeo;
@@ -31,37 +30,20 @@ class SeoKeywordController extends Controller
             ->where('locale', $locale)
             ->get()
             ->keyBy('path');
-        $metricHistory = SeoPageTargetMetric::query()
-            ->whereIn('seo_page_target_id', $targets->pluck('id'))
-            ->orderByDesc('checked_at')
-            ->get()
-            ->groupBy('seo_page_target_id');
-
         $pages = collect($this->pageCatalog($locale))
-            ->map(function (array $page) use ($targets, $metricHistory, $locale): array {
+            ->map(function (array $page) use ($targets, $locale): array {
                 $target = $targets->get($page['path']);
-                $history = $target === null ? collect() : $metricHistory->get($target->id, collect());
 
                 return [
                     ...$page,
+                    'seo_title' => $target?->seo_title ?? '',
+                    'seo_description' => $target?->seo_description ?? '',
                     'keyword_suggestion' => $this->keywordSuggestion($page['path'], $locale),
                     'primary_keyword' => $target?->primary_keyword ?? '',
                     'related_keywords' => $target?->related_keywords ?? '',
                     'search_intent' => $target?->search_intent ?? 'commercial',
                     'priority' => $target?->priority ?? 'P2',
                     'next_action' => $target?->next_action ?? '',
-                    'metrics_source' => $target?->metrics_source ?? '',
-                    'average_position' => $target?->average_position,
-                    'impressions_last_28d' => $target?->impressions_last_28d,
-                    'clicks_last_28d' => $target?->clicks_last_28d,
-                    'metrics_checked_at' => $target?->metrics_checked_at?->format('Y-m-d'),
-                    'metrics_history' => $history->take(6)->map(fn (SeoPageTargetMetric $metric): array => [
-                        'source' => $metric->source,
-                        'checked_at' => $metric->checked_at->format('Y-m-d'),
-                        'average_position' => $metric->average_position,
-                        'impressions_last_28d' => $metric->impressions_last_28d,
-                        'clicks_last_28d' => $metric->clicks_last_28d,
-                    ])->values()->all(),
                 ];
             })
             ->sortBy('path')
@@ -75,6 +57,36 @@ class SeoKeywordController extends Controller
         ]);
     }
 
+    public function edit(Request $request): Response
+    {
+        abort_unless($request->user()?->isAdmin(), 403);
+
+        $locale = $request->string('locale', LocaleUrl::defaultLocale())->toString();
+        $path = $request->string('path')->toString();
+        abort_unless(LocaleUrl::isSupported($locale), 404);
+
+        $page = collect($this->pageCatalog($locale))->firstWhere('path', $path);
+        abort_if($page === null, 404);
+        $target = SeoPageTarget::query()->where('locale', $locale)->where('path', $path)->first();
+
+        return Inertia::render('seo-keywords/edit', [
+            'locale' => $locale,
+            'locales' => LocaleUrl::supported(),
+            'page' => [
+                ...$page,
+                'url' => LocaleUrl::absolute($path, $locale),
+                'seo_title' => $target?->seo_title ?? '',
+                'seo_description' => $target?->seo_description ?? '',
+                'keyword_suggestion' => $this->keywordSuggestion($path, $locale),
+                'primary_keyword' => $target?->primary_keyword ?? '',
+                'related_keywords' => $target?->related_keywords ?? '',
+                'search_intent' => $target?->search_intent ?? 'commercial',
+                'priority' => $target?->priority ?? 'P2',
+                'next_action' => $target?->next_action ?? '',
+            ],
+        ]);
+    }
+
     public function update(Request $request): RedirectResponse
     {
         abort_unless($request->user()?->isAdmin(), 403);
@@ -82,16 +94,13 @@ class SeoKeywordController extends Controller
         $data = $request->validate([
             'path' => ['required', 'string', 'max:500'],
             'locale' => ['required', 'string', Rule::in(LocaleUrl::supported())],
+            'seo_title' => ['nullable', 'string', 'max:255'],
+            'seo_description' => ['nullable', 'string', 'max:320'],
             'primary_keyword' => ['nullable', 'string', 'max:255'],
             'related_keywords' => ['nullable', 'string', 'max:2000'],
             'search_intent' => ['nullable', Rule::in(['commercial', 'transactional', 'informational', 'navigational'])],
             'priority' => ['nullable', Rule::in(['P1', 'P2', 'P3'])],
             'next_action' => ['nullable', 'string', 'max:2000'],
-            'metrics_source' => ['nullable', Rule::in(['google_search_console', 'bing_webmaster_tools'])],
-            'average_position' => ['nullable', 'numeric', 'min:0', 'max:100'],
-            'impressions_last_28d' => ['nullable', 'integer', 'min:0'],
-            'clicks_last_28d' => ['nullable', 'integer', 'min:0'],
-            'metrics_checked_at' => ['nullable', 'date'],
         ]);
 
         abort_unless(collect($this->pageCatalog($data['locale']))->contains('path', $data['path']), 404);
@@ -112,26 +121,12 @@ class SeoKeywordController extends Controller
             }
         }
 
-        $target = SeoPageTarget::query()->updateOrCreate(
+        SeoPageTarget::query()->updateOrCreate(
             ['path' => $data['path'], 'locale' => $data['locale']],
             collect($data)->except(['path', 'locale'])->all(),
         );
 
-        if (filled($data['metrics_source'] ?? null)
-            && filled($data['metrics_checked_at'] ?? null)
-            && collect(['average_position', 'impressions_last_28d', 'clicks_last_28d'])
-                ->contains(fn (string $field): bool => ($data[$field] ?? null) !== null)) {
-            SeoPageTargetMetric::query()->updateOrCreate(
-                [
-                    'seo_page_target_id' => $target->id,
-                    'source' => $data['metrics_source'],
-                    'checked_at' => $data['metrics_checked_at'],
-                ],
-                collect($data)->only(['average_position', 'impressions_last_28d', 'clicks_last_28d'])->all(),
-            );
-        }
-
-        return to_route('seo-keywords.index', ['locale' => $data['locale']])
+        return to_route('seo-keywords.edit', ['locale' => $data['locale'], 'path' => $data['path']])
             ->with('success', 'Le suivi SEO de cette page a été enregistré.');
     }
 
