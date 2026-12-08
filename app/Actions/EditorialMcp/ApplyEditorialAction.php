@@ -24,6 +24,7 @@ class ApplyEditorialAction
                 'article' => $this->applyContent(Article::class, $action),
                 'conseil' => $this->applyContent(SecurityTip::class, $action),
                 'seo_page' => $this->applySeoPage($action),
+                'seo_pages_batch' => $this->applySeoPagesBatch($action),
                 default => throw ValidationException::withMessages(['action' => 'Type de proposition inconnu.']),
             };
 
@@ -94,5 +95,60 @@ class ApplyEditorialAction
         $target->fill(collect($params)->except(['path', 'locale'])->all())->save();
 
         return ['seo_page_target_id' => $target->id, 'path' => $target->path, 'previous_state' => $before];
+    }
+
+    /** @return array<string, mixed> */
+    private function applySeoPagesBatch(EditorialAiAction $action): array
+    {
+        $pages = $action->parameters['pages'] ?? [];
+        $snapshots = $action->previous_state ?? [];
+        $identities = [];
+
+        foreach ($pages as $page) {
+            $identity = $page['locale'].'|'.$page['path'];
+            $identities[$identity] = true;
+            $target = SeoPageTarget::query()->where('path', $page['path'])->where('locale', $page['locale'])->first();
+            $snapshot = $snapshots[$identity] ?? null;
+            if ($snapshot === null && $target !== null) {
+                throw ValidationException::withMessages(['action' => "Le SEO de {$page['path']} ({$page['locale']}) a été modifié depuis la proposition."]);
+            }
+            if ($snapshot !== null && ($target === null || $target->updated_at?->toISOString() !== ($snapshot['updated_at'] ?? null))) {
+                throw ValidationException::withMessages(['action' => "Le SEO de {$page['path']} ({$page['locale']}) a changé depuis la proposition."]);
+            }
+        }
+
+        foreach (collect($pages)->groupBy('locale') as $locale => $localePages) {
+            $targetRows = SeoPageTarget::query()->where('locale', $locale)->get()->keyBy('path');
+            $keywords = [];
+            foreach ($targetRows as $path => $target) {
+                if (isset($identities[$locale.'|'.$path]) || ! filled($target->primary_keyword)) {
+                    continue;
+                }
+                $keywords[mb_strtolower(trim($target->primary_keyword))] = $path;
+            }
+            foreach ($localePages as $page) {
+                $current = $targetRows->get($page['path']);
+                $keyword = array_key_exists('primary_keyword', $page)
+                    ? $page['primary_keyword']
+                    : $current?->primary_keyword;
+                if (! filled($keyword)) {
+                    continue;
+                }
+                $normalized = mb_strtolower(trim($keyword));
+                if (isset($keywords[$normalized]) && $keywords[$normalized] !== $page['path']) {
+                    throw ValidationException::withMessages(['action' => "Le mot-clé principal « {$keyword} » serait affecté à plusieurs pages en {$locale}."]);
+                }
+                $keywords[$normalized] = $page['path'];
+            }
+        }
+
+        $results = [];
+        foreach ($pages as $page) {
+            $target = SeoPageTarget::query()->firstOrNew(['path' => $page['path'], 'locale' => $page['locale']]);
+            $target->fill(collect($page)->except(['path', 'locale'])->all())->save();
+            $results[] = ['path' => $target->path, 'locale' => $target->locale, 'seo_page_target_id' => $target->id];
+        }
+
+        return ['pages_updated' => count($results), 'pages' => $results];
     }
 }

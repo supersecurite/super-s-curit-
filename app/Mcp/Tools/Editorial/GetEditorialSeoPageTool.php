@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools\Editorial;
 
+use App\Models\Article;
+use App\Models\SecurityTip;
 use App\Models\SeoPageTarget;
+use App\Seo\LocalizedSeo;
 use App\Seo\SeoPageRegistry;
 use App\Support\LocaleUrl;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -27,6 +30,21 @@ class GetEditorialSeoPageTool extends Tool
             return Response::error('Langue non prise en charge.');
         }
         $path = LocaleUrl::stripLocalePrefix($path);
+        $oldLocale = App::getLocale();
+        App::setLocale($locale);
+        try {
+            $known = collect([...LocalizedSeo::pages(), ...LocalizedSeo::services(), ...LocalizedSeo::legalPages()])
+                ->filter(fn (array $page) => ! str_starts_with((string) ($page['robots'] ?? ''), 'noindex'))
+                ->contains('path', $path);
+        } finally {
+            App::setLocale($oldLocale);
+        }
+        $known = $known
+            || (preg_match('#^/actualites/([a-z0-9-]+)$#', $path, $matches) === 1 && Article::query()->published()->where('slug', $matches[1])->exists())
+            || (preg_match('#^/conseils-securite/([a-z0-9-]+)$#', $path, $matches) === 1 && SecurityTip::query()->published()->where('slug', $matches[1])->exists());
+        if (! $known) {
+            return Response::error('Page inconnue ou non publiée.');
+        }
         $target = SeoPageTarget::query()->where('path', $path)->where('locale', $locale)->first();
         $oldLocale = App::getLocale();
         App::setLocale($locale);

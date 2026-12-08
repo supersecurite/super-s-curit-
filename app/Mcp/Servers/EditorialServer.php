@@ -11,6 +11,7 @@ use App\Mcp\Tools\Editorial\ListEditorialContentTool;
 use App\Mcp\Tools\Editorial\ListEditorialSeoPagesTool;
 use App\Mcp\Tools\Editorial\ProposeEditorialContentChangeTool;
 use App\Mcp\Tools\Editorial\ProposeEditorialSeoChangeTool;
+use App\Mcp\Tools\Editorial\ProposeEditorialSeoBatchChangeTool;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\Attributes\Instructions;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -35,6 +36,7 @@ class EditorialServer extends Server
         GetEditorialSeoPageTool::class,
         ProposeEditorialContentChangeTool::class,
         ProposeEditorialSeoChangeTool::class,
+        ProposeEditorialSeoBatchChangeTool::class,
         GetEditorialProposalStatusTool::class,
     ];
 }

@@ -17,11 +17,35 @@
 | `editorial_get_seo_page` | Lecture | Consulte les métadonnées d'une page et ses mots-clés ciblés. |
 | `editorial_propose_content_change` | Proposition | Propose la création ou modification d'un article ou conseil. |
 | `editorial_propose_seo_page_change` | Proposition | Propose de modifier le SEO d'une page. |
+| `editorial_propose_seo_pages_batch_change` | Proposition | Propose des réglages personnalisés pour plusieurs pages dans une validation groupée. |
 | `editorial_get_proposal_status` | Lecture | Consulte l'état d'une proposition envoyée par le même jeton. |
 
 ## Validation humaine
 
 Les mutations sont enregistrées dans `editorial_ai_actions`. Elles ne sont appliquées qu'après approbation d'un administrateur dans `/editorial-mcp`. Une création d'article ou de conseil reste en brouillon après application ; la publication suit le circuit éditorial habituel. Les propositions enregistrent l'outil, la justification IA, les paramètres, l'état précédent, le jeton et les informations de revue. Les actions de suppression et de publication directe ne sont pas exposées.
+
+Pour une optimisation groupée, l'outil `editorial_propose_seo_pages_batch_change` reçoit `pages_json`, un tableau JSON de pages. Chaque entrée indique son propre `path`, `locale` et ses champs SEO ; les titres et mots-clés peuvent donc rester distincts d'une page à l'autre. Une seule modification concurrente sur une page ciblée fait échouer toute l'application groupée, afin d'éviter une mise à jour partielle.
+
+Exemple de `pages_json` :
+
+```json
+[
+  {
+    "path": "/entreprise",
+    "locale": "fr",
+    "seo_title": "Gardiennage d'entreprise à Conakry | Super Sécurité",
+    "seo_description": "Sécurisez vos bureaux et vos équipes avec des agents formés à Conakry.",
+    "primary_keyword": "gardiennage entreprise Conakry",
+    "related_keywords": "sécurité bureaux, agent de sécurité entreprise"
+  },
+  {
+    "path": "/residence",
+    "locale": "fr",
+    "seo_title": "Gardiennage de résidence à Conakry | Super Sécurité",
+    "primary_keyword": "gardiennage résidence Conakry"
+  }
+]
+```
 
 ## SEO éditorial
 

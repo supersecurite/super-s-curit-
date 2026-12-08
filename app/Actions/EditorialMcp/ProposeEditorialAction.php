@@ -2,11 +2,8 @@
 
 namespace App\Actions\EditorialMcp;
 
-use App\Models\Article;
 use App\Models\EditorialAiAction;
 use App\Models\EditorialMcpToken;
-use App\Models\SecurityTip;
-use App\Models\SeoPageTarget;
 use Illuminate\Database\Eloquent\Model;
 
 class ProposeEditorialAction
@@ -22,6 +19,7 @@ class ProposeEditorialAction
         string $reasoning,
         array $parameters,
         ?Model $existing = null,
+        ?array $previousState = null,
     ): EditorialAiAction {
         $token = app(EditorialMcpToken::class);
 
@@ -35,7 +33,7 @@ class ProposeEditorialAction
             'summary' => $summary,
             'reasoning' => $reasoning,
             'parameters' => $parameters,
-            'previous_state' => $existing?->toArray(),
+            'previous_state' => $previousState ?? $existing?->toArray(),
             'status' => 'pending',
             'ip_address' => request()->ip(),
             'user_agent' => request()->userAgent(),

@@ -50,6 +50,7 @@ class EditorialMcpController extends Controller
                 ['name' => 'editorial_get_seo_page', 'access' => 'read'],
                 ['name' => 'editorial_propose_content_change', 'access' => 'proposal'],
                 ['name' => 'editorial_propose_seo_page_change', 'access' => 'proposal'],
+                ['name' => 'editorial_propose_seo_pages_batch_change', 'access' => 'proposal'],
                 ['name' => 'editorial_get_proposal_status', 'access' => 'read'],
             ],
         ]);

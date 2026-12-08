@@ -10,6 +10,10 @@ type Proposal = { id: number; token_name: string | null; tool_name: string; acti
 type PageProps = { tokens: Token[]; newToken: { name: string; token: string } | null; proposals: { data: Proposal[]; links: Array<{ url: string | null; label: string; active: boolean }> }; mcpServerUrl: string; tools: Array<{ name: string; access: 'read' | 'proposal' }>; errors?: Record<string, string> };
 
 const formatDate = (value: string | null) => value ? new Date(value).toLocaleString('fr-FR') : 'Jamais';
+const proposalStatus = (status: string) => ({
+    label: status === 'pending' ? 'En attente' : status === 'approved' ? 'Approuvée' : status === 'rejected' ? 'Rejetée' : status,
+    variant: status === 'pending' ? 'warning' as const : status === 'approved' ? 'success' as const : status === 'rejected' ? 'destructive' as const : 'outline' as const,
+});
 
 export default function EditorialMcpIndex() {
     const { tokens, newToken, proposals, mcpServerUrl, tools, errors = {} } = usePage<PageProps>().props;
@@ -53,7 +57,7 @@ export default function EditorialMcpIndex() {
                 <div className="divide-y rounded-md border">
                     {tokens.map((token) => <div key={token.id} className="flex flex-wrap items-center gap-3 p-3">
                         <div className="min-w-0 flex-1"><div className="font-medium">{token.name} <span className="text-muted-foreground ml-2 font-mono text-xs">{token.preview}</span></div><div className="text-muted-foreground mt-1 text-xs">Créé par {token.creator ?? 'administrateur'} · dernière utilisation : {formatDate(token.last_used_at)}</div></div>
-                        {token.revoked_at ? <Badge variant="outline">Révoqué</Badge> : <><Badge variant="secondary">Actif</Badge><Button variant="outline" size="sm" onClick={() => router.delete(`/editorial-mcp/tokens/${token.id}`)}><Trash2 className="mr-2 size-4" />Révoquer</Button></>}
+                        {token.revoked_at ? <Badge variant="destructive">Révoqué</Badge> : <><Badge variant="success">Actif</Badge><Button variant="outline" size="sm" onClick={() => router.delete(`/editorial-mcp/tokens/${token.id}`)}><Trash2 className="mr-2 size-4" />Révoquer</Button></>}
                     </div>)}
                     {tokens.length === 0 && <p className="text-muted-foreground p-4 text-sm">Aucun jeton créé.</p>}
                 </div>
@@ -62,14 +66,14 @@ export default function EditorialMcpIndex() {
             <section className="app-panel space-y-3 p-5">
                 <h2 className="text-lg font-semibold">Outils exposés</h2>
                 <div className="grid gap-2 sm:grid-cols-2">
-                    {tools.map((tool) => <div key={tool.name} className="flex items-center justify-between gap-2 rounded border p-3"><code className="text-xs">{tool.name}</code><Badge variant={tool.access === 'read' ? 'outline' : 'secondary'}>{tool.access === 'read' ? 'Lecture' : 'Proposition à valider'}</Badge></div>)}
+                    {tools.map((tool) => <div key={tool.name} className="flex items-center justify-between gap-2 rounded border p-3"><code className="text-xs">{tool.name}</code><Badge variant={tool.access === 'read' ? 'outline' : 'warning'}>{tool.access === 'read' ? 'Lecture' : 'Proposition à valider'}</Badge></div>)}
                 </div>
             </section>
 
             <section className="space-y-4">
                 <div className="flex items-center gap-2"><ShieldCheck className="size-5 text-primary" /><h2 className="text-lg font-semibold">Propositions éditoriales</h2></div>
                 {proposals.data.map((proposal) => <article key={proposal.id} className="app-panel space-y-4 p-5">
-                    <header className="flex flex-wrap items-center gap-2"><Badge variant={proposal.status === 'pending' ? 'secondary' : 'outline'}>{proposal.status === 'pending' ? 'En attente' : proposal.status}</Badge><span className="font-semibold">{proposal.summary}</span><span className="text-muted-foreground ml-auto text-xs">{proposal.token_name ?? 'Jeton supprimé'} · {formatDate(proposal.created_at)}</span></header>
+                    <header className="flex flex-wrap items-center gap-2"><Badge variant={proposalStatus(proposal.status).variant}>{proposalStatus(proposal.status).label}</Badge><span className="font-semibold">{proposal.summary}</span><span className="text-muted-foreground ml-auto text-xs">{proposal.token_name ?? 'Jeton supprimé'} · {formatDate(proposal.created_at)}</span></header>
                     <p className="text-sm"><strong>Justification IA :</strong> {proposal.reasoning}</p>
                     <details><summary className="cursor-pointer text-sm font-medium">Voir les champs proposés{proposal.previous_state ? ' et l’état actuel' : ''}</summary><div className="mt-3 grid gap-3 lg:grid-cols-2"><div><p className="mb-1 text-xs font-semibold">Proposition</p><pre className="bg-muted max-h-96 overflow-auto rounded p-3 text-xs whitespace-pre-wrap">{JSON.stringify(proposal.parameters, null, 2)}</pre></div>{proposal.previous_state && <div><p className="mb-1 text-xs font-semibold">État actuel</p><pre className="bg-muted max-h-96 overflow-auto rounded p-3 text-xs whitespace-pre-wrap">{JSON.stringify(proposal.previous_state, null, 2)}</pre></div>}</div></details>
                     {proposal.status === 'pending' ? <div className="space-y-2 border-t pt-3"><label className="grid gap-1 text-sm">Note éventuelle en cas de rejet<textarea value={notes[proposal.id] ?? ''} onChange={(event) => setNotes((current) => ({ ...current, [proposal.id]: event.target.value }))} rows={2} maxLength={2000} className="border-input bg-background rounded-md border px-3 py-2" /></label><div className="flex justify-end gap-2"><Button variant="outline" onClick={() => router.post(`/editorial-mcp/proposals/${proposal.id}/reject`, { admin_notes: notes[proposal.id] || null })}><X className="mr-2 size-4" />Rejeter</Button><Button onClick={() => router.post(`/editorial-mcp/proposals/${proposal.id}/approve`)}><Check className="mr-2 size-4" />Approuver et appliquer</Button></div></div> : proposal.admin_notes && <p className="text-muted-foreground text-sm">Note : {proposal.admin_notes}</p>}

@@ -40,12 +40,12 @@ class ListEditorialSeoPagesTool extends Tool
                     'title' => $page['meta_title'] ?? $page['title'] ?? $page['path'],
                     'type' => 'page',
                 ]);
-            $catalog = $catalog->concat(Article::query()->get()->map(fn (Article $item) => [
+            $catalog = $catalog->concat(Article::query()->published()->get()->map(fn (Article $item) => [
                 'path' => '/actualites/'.$item->slug,
                 'title' => LocalizedCmsContent::for($item, $locale)['title'],
                 'type' => 'article',
             ]));
-            $catalog = $catalog->concat(SecurityTip::query()->get()->map(fn (SecurityTip $item) => [
+            $catalog = $catalog->concat(SecurityTip::query()->published()->get()->map(fn (SecurityTip $item) => [
                 'path' => '/conseils-securite/'.$item->slug,
                 'title' => LocalizedCmsContent::for($item, $locale)['title'],
                 'type' => 'conseil',

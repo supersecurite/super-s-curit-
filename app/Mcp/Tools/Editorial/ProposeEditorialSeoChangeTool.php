@@ -38,13 +38,15 @@ class ProposeEditorialSeoChangeTool extends Tool
         $oldLocale = App::getLocale();
         App::setLocale($locale);
         try {
-            $paths = collect([...LocalizedSeo::pages(), ...LocalizedSeo::services(), ...LocalizedSeo::legalPages()])->pluck('path');
+            $paths = collect([...LocalizedSeo::pages(), ...LocalizedSeo::services(), ...LocalizedSeo::legalPages()])
+                ->filter(fn (array $page) => ! str_starts_with((string) ($page['robots'] ?? ''), 'noindex'))
+                ->pluck('path');
             $isDynamic = preg_match('#^/actualites/([a-z0-9-]+)$#', $path, $matches) === 1
-                ? Article::query()->where('slug', $matches[1])->exists()
+                ? Article::query()->published()->where('slug', $matches[1])->exists()
                 : false;
             if (! $paths->contains($path) && ! $isDynamic) {
                 $isDynamic = preg_match('#^/conseils-securite/([a-z0-9-]+)$#', $path, $matches) === 1
-                    && SecurityTip::query()->where('slug', $matches[1])->exists();
+                    && SecurityTip::query()->published()->where('slug', $matches[1])->exists();
             }
         } finally {
             App::setLocale($oldLocale);
